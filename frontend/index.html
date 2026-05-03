@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Teleportation Simulator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <header>
+        <div class="logo">
+            <div class="quantum-icon"></div>
+            <h1>Quantum Teleportation Simulator</h1>
+        </div>
+        <nav>
+            <a href="#" id="nav-simulator" class="active">Simulator</a>
+            <a href="#" id="nav-about">About</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="control-panel glass-card">
+            <h2>Simulation Setup</h2>
+            
+            <div class="form-group">
+                <label>Global Quantum Noise (Decoherence)</label>
+                <input type="range" id="noise-level" min="0" max="100" value="0" step="5">
+                <span id="noise-level-val" style="color: #ff5555; font-weight: bold; font-family: monospace;">0%</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="mode-select">Teleportation Mode</label>
+                <select id="mode-select">
+                    <option value="basic">Basic Single-Qubit Teleportation</option>
+                    <option value="multi">Multi-Qubit Teleportation</option>
+                    <option value="communication">Quantum Communication</option>
+                    <option value="network">Quantum Network Teleportation</option>
+                    <option value="entanglement">Entanglement Visualization</option>
+                    <option value="qkd">Quantum Cryptography (BB84)</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Settings Container based on selected mode -->
+            <div id="dynamic-settings">
+                <!-- Basic Mode Settings -->
+                <div id="basic-settings" class="mode-settings active">
+                    <label>Initial Qubit State (|ψ⟩)</label>
+                    <select id="initial-state">
+                        <option value="0">|0⟩ (Zero State)</option>
+                        <option value="1">|1⟩ (One State)</option>
+                        <option value="+">|+⟩ (Superposition)</option>
+                        <option value="-">|-⟩ (Negative Superposition)</option>
+                    </select>
+                </div>
+
+                <!-- Multi Qubit Settings -->
+                <div id="multi-settings" class="mode-settings">
+                    <label>Number of Qubits to Teleport</label>
+                    <input type="range" id="num-qubits" min="1" max="6" value="2">
+                    <span id="num-qubits-val">2</span>
+                </div>
+
+                <!-- Communication Settings -->
+                <div id="communication-settings" class="mode-settings">
+                    <label>Message to Teleport</label>
+                    <input type="text" id="comm-message" placeholder="e.g. hi" value="hi">
+                </div>
+
+                <!-- Entanglement Settings -->
+                <div id="entanglement-settings" class="mode-settings">
+                    <label>Bell State</label>
+                    <select id="bell-state">
+                        <option value="phi_plus">|Φ⁺⟩ = (|00⟩ + |11⟩)/√2</option>
+                        <option value="phi_minus">|Φ⁻⟩ = (|00⟩ - |11⟩)/√2</option>
+                        <option value="psi_plus">|Ψ⁺⟩ = (|01⟩ + |10⟩)/√2</option>
+                        <option value="psi_minus">|Ψ⁻⟩ = (|01⟩ - |10⟩)/√2</option>
+                    </select>
+                </div>
+                
+                <!-- QKD Settings -->
+                <div id="qkd-settings" class="mode-settings">
+                    <label>Number of Photons</label>
+                    <input type="range" id="qkd-num-bits" min="10" max="100" value="20" step="10">
+                    <span id="qkd-num-bits-val">20</span>
+                    <br><br>
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="qkd-eve" style="width: auto;"> 
+                        Enable Eavesdropper (Eve)
+                    </label>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btn-run" class="btn primary">Run Teleportation</button>
+                <button id="btn-reset" class="btn secondary">Reset Simulation</button>
+            </div>
+            
+            <div id="status-indicator" class="status-indicator">
+                Ready to simulate.
+            </div>
+        </section>
+
+        <section class="visualization-panel glass-card">
+            <h2>Quantum Circuit Visualization</h2>
+            
+            <div class="visualizer-container">
+                <div class="zoom-controls">
+                    <button id="zoom-in" title="Zoom In">➕</button>
+                    <button id="zoom-reset" title="Reset Zoom">🔄</button>
+                    <button id="zoom-out" title="Zoom Out">➖</button>
+                </div>
+                <div id="zoom-wrapper">
+                    <canvas id="quantum-canvas" width="800" height="400" style="display: none;"></canvas>
+                    <pre id="circuit-ascii" class="circuit-ascii">Run a simulation to see the exact Qiskit logic circuit here.</pre>
+                    
+                    <!-- Overlays for step by step animations -->
+                    <div id="animation-overlay">
+                        <div class="node alice" id="node-alice">Alice (Sender)</div>
+                        <div class="node eve" id="node-eve" style="display:none; top: 50%; left: 50%; transform: translate(-50%, -50%); border-color: #ff5555; color: #ff5555;">Eve (Eavesdropper)</div>
+                        <div class="node bob" id="node-bob">Bob (Receiver)</div>
+                        <div class="node router" id="node-router" style="display:none;">Router</div>
+                        
+                        <div class="particle-container" id="particles"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-container" id="results-container">
+                <h3>Simulation Results</h3>
+                <div id="results-content">
+                    <p>Run a simulation to see the results here.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="educational-panel glass-card">
+            <h2>How it works: <span id="edu-mode-title">Basic Teleportation</span></h2>
+            <div class="edu-content" id="edu-content">
+                <p>Quantum teleportation is a process by which quantum information (e.g. the exact state of an atom or photon) can be transmitted (exactly, in principle) from one location to another, with the help of classical communication and previously shared quantum entanglement between the sending and receiving location.</p>
+                <ul class="steps-list">
+                    <li><strong>Step 1: Entanglement.</strong> Alice and Bob share an entangled Bell pair.</li>
+                    <li><strong>Step 2: Measurement.</strong> Alice performs a Bell measurement on her unknown qubit and her half of the entangled pair.</li>
+                    <li><strong>Step 3: Classical Communication.</strong> Alice sends her 2 classical bits to Bob.</li>
+                    <li><strong>Step 4: Reconstruction.</strong> Bob applies X and/or Z gates to his half of the entangled pair based on Alice's classical bits, perfectly reconstructing the original unknown state.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js?v=3"></script>
+</body>
+</html>
