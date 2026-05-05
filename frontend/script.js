@@ -64,8 +64,17 @@ modeSelect.addEventListener('change', (e) => {
         eduContent.innerHTML = eduData[mode].text;
     }
     
+    // Update math panel
+    const mathContent = document.getElementById('math-content');
+    if (mathContent && mathData[mode]) {
+        mathContent.innerHTML = mathData[mode];
+    }
+    
     resetVisualization();
 });
+
+// Initialize on load
+modeSelect.dispatchEvent(new Event('change'));
 
 numQubitsSlider.addEventListener('input', (e) => {
     numQubitsVal.innerText = e.target.value;
@@ -661,3 +670,73 @@ async function animQKD(data) {
     nodeBob.style.color = data.protocol_success ? "#00ffcc" : "#ff5555";
     nodeBob.style.transform = "scale(1.1)";
 }
+
+// Math Data Dictionary
+const mathData = {
+    basic: `
+        <strong>1. State Preparation:</strong>
+        <br>Alice's state: |ψ⟩ = α|0⟩ + β|1⟩
+        <br><br><strong>2. Bell Pair Generation:</strong>
+        <br>|Φ⁺⟩ = (|00⟩ + |11⟩) / √2
+        <br>Total state: |ψ⟩ ⊗ |Φ⁺⟩
+        <br><br><strong>3. Bell Measurement:</strong>
+        <br>Alice applies CNOT and Hadamard.
+        <br>The system collapses into one of 4 states (00, 01, 10, 11).
+        <br><br><strong>4. Bob's Correction:</strong>
+        <br>If 00: Do nothing (I)
+        <br>If 01: Apply X gate
+        <br>If 10: Apply Z gate
+        <br>If 11: Apply XZ gate
+        <br>Result: Bob receives exactly |ψ⟩.
+    `,
+    multi: `
+        <strong>Multi-Qubit Teleportation</strong>
+        <br>To teleport an N-qubit state |Ψ⟩, we require:
+        <br>- N entangled Bell pairs
+        <br>- 2N classical bits of communication
+        <br><br>Each qubit |ψ_i⟩ of the register is teleported independently using the standard protocol:
+        <br>1. CNOT(q_i, epr_i)
+        <br>2. H(q_i)
+        <br>3. Measure -> 2 classical bits
+        <br>4. Apply corrections (X, Z) on Bob's side.
+    `,
+    communication: `
+        <strong>Quantum Communication Encoding</strong>
+        <br><strong>1. Binary Conversion:</strong>
+        <br>Text -> ASCII -> Binary string.
+        <br>'A' = 01000001
+        <br><br><strong>2. State Mapping:</strong>
+        <br>Bit '0' -> |0⟩ (Ground state)
+        <br>Bit '1' -> |1⟩ (Excited state, via X gate)
+        <br><br><strong>3. Teleportation:</strong>
+        <br>Each mapped state is teleported using a Bell pair.
+        <br>Bob measures the state in the Z-basis to recover the binary, which is decoded back to text.
+    `,
+    network: `
+        <strong>Entanglement Swapping</strong>
+        <br>Alice wants to teleport to Bob, but they share no direct entanglement. They both share entanglement with a Router.
+        <br><br><strong>1. Initial State:</strong>
+        <br>|Φ⁺⟩_AR ⊗ |Φ⁺⟩_RB
+        <br><br><strong>2. Router Measurement:</strong>
+        <br>The Router performs a Bell State Measurement (BSM) on its two qubits.
+        <br><br><strong>3. Collapse:</strong>
+        <br>This measurement forces Alice's and Bob's qubits into a Bell pair |Φ⁺⟩_AB, establishing a direct quantum link!
+    `,
+    entanglement: `
+        <strong>Bell State Generation</strong>
+        <br>The four maximally entangled states form the Bell basis:
+        <br>|Φ⁺⟩ = ( |00⟩ + |11⟩ ) / √2
+        <br>|Φ⁻⟩ = ( |00⟩ - |11⟩ ) / √2
+        <br>|Ψ⁺⟩ = ( |01⟩ + |10⟩ ) / √2
+        <br>|Ψ⁻⟩ = ( |01⟩ - |10⟩ ) / √2
+        <br><br>Created by applying a Hadamard (H) gate to the first qubit, followed by a CNOT gate targeting the second.
+    `,
+    qkd: `
+        <strong>BB84 Protocol (QKD)</strong>
+        <br><strong>1. Encoding:</strong> Alice prepares states randomly in Z-basis {|0⟩, |1⟩} or X-basis {|+⟩, |-⟩}.
+        <br><strong>2. Measurement:</strong> Bob measures in random bases.
+        <br><strong>3. Sifting:</strong> They publicly compare bases. If they match, they keep the bit.
+        <br><br><strong>Eavesdropper (Eve):</strong>
+        <br>If Eve intercepts and measures, she collapses the state. When Bob measures, he will have a 25% error rate on the sifted key, exposing the hack!
+    `
+};
